@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { DockNavbar } from './components/DockNavbar';
+import { GitHubActivity } from './components/GitHubActivity';
 import { HeroVisual } from './components/HeroVisual';
 import { ContactIcon, SkillIcon } from './components/Icons';
 import { MediaSlot } from './components/MediaSlot';
+import { ProjectDetail } from './components/ProjectDetail';
 import ShapeGrid from './components/ShapeGrid';
 import {
   CONTACT_LINKS,
@@ -13,10 +15,41 @@ import {
   SKILL_GROUPS,
 } from './data';
 
+function getProjectSlugFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/projects\/([^/]+)\/?$/);
+  if (!match) return null;
+  const slug = decodeURIComponent(match[1]);
+  return PROJECTS.some((p) => p.id === slug) ? slug : null;
+}
+
 export function App() {
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? getProjectSlugFromPath(window.location.pathname) : null
+  );
   const [activeSection, setActiveSection] = useState<string>('home');
   const [cvState, setCvState] = useState<'checking' | 'ready' | 'missing'>('checking');
   const [cvNotice, setCvNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveProjectId(getProjectSlugFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const openProject = (slug: string) => {
+    window.history.pushState({}, '', `/projects/${slug}`);
+    setActiveProjectId(slug);
+  };
+
+  const backToProjects = () => {
+    window.history.pushState({}, '', '/#projects');
+    setActiveProjectId(null);
+    requestAnimationFrame(() => {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'auto' });
+    });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -36,6 +69,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (activeProjectId) return undefined;
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -63,11 +97,25 @@ export function App() {
       window.removeEventListener('scroll', updateActive);
       window.removeEventListener('resize', updateActive);
     };
-  }, []);
+  }, [activeProjectId]);
 
   const handleMissingCv = () => {
     setCvNotice('CV file is not uploaded yet. Add public/cv.pdf to enable download.');
   };
+
+  const activeProject = activeProjectId
+    ? PROJECTS.find((p) => p.id === activeProjectId) ?? null
+    : null;
+
+  if (activeProject) {
+    return (
+      <ProjectDetail
+        project={activeProject}
+        onBack={backToProjects}
+        onSelectProject={openProject}
+      />
+    );
+  }
 
   const featuredProjects = PROJECTS.filter((p) => p.featured);
   const otherProjects = PROJECTS.filter((p) => !p.featured);
@@ -180,6 +228,9 @@ export function App() {
         </section>
 
         <div className="mx-auto w-[92vw] max-w-[1440px]">
+        {/* GITHUB ACTIVITY (contribution squares only) */}
+        <GitHubActivity />
+
         {/* SKILLS */}
         <section id="skills" aria-labelledby="skills-title" className="border-t hairline py-20 sm:py-24">
           <div className="mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
@@ -214,11 +265,11 @@ export function App() {
                   {group.items.map((item) => (
                     <li
                       key={item.name}
-                      className="flex min-h-[48px] items-center gap-3 border hairline bg-[#0c0c0d] px-3.5 py-2.5 text-[13px] text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/35"
+                      className="group/skill flex min-h-[48px] items-center gap-3 border hairline bg-[#0c0c0d] px-3.5 py-2.5 text-[13px] text-[#e2e8f0] transition-colors duration-200 hover:border-[#f8fafc] hover:bg-[#f8fafc] hover:text-[#080808]"
                     >
                       <SkillIcon
                         name={item.icon}
-                        className="h-4 w-4 shrink-0 text-[#cbd5e1]"
+                        className="h-4 w-4 shrink-0 text-[#cbd5e1] transition-colors duration-200 group-hover/skill:text-[#080808]"
                       />
                       <span className="leading-snug">{item.name}</span>
                     </li>
@@ -248,22 +299,28 @@ export function App() {
                     idx === 0 ? (
                       <li
                         key={item.name}
-                        className="flex items-center gap-2 text-[14px] text-[#e2e8f0]"
+                        className="group/skill flex items-center gap-2 border border-transparent px-2.5 py-1.5 text-[14px] text-[#e2e8f0] transition-colors duration-200 hover:border-[#f8fafc] hover:bg-[#f8fafc] hover:text-[#080808]"
                       >
-                        <SkillIcon name={item.icon} className="h-3.5 w-3.5 shrink-0 text-[#94a3b8]" />
+                        <SkillIcon
+                          name={item.icon}
+                          className="h-3.5 w-3.5 shrink-0 text-[#94a3b8] transition-colors duration-200 group-hover/skill:text-[#080808]"
+                        />
                         <span>{item.name}</span>
                       </li>
                     ) : (
                       <li
                         key={item.name}
-                        className="flex min-h-[48px] items-center justify-between gap-4 py-3 text-[14px] text-[#e2e8f0]"
+                        className="group/skill flex min-h-[48px] items-center justify-between gap-4 px-2.5 py-3 text-[14px] text-[#e2e8f0] transition-colors duration-200 hover:bg-[#f8fafc] hover:text-[#080808]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <SkillIcon name={item.icon} className="h-4 w-4 shrink-0 text-[#94a3b8]" />
+                          <SkillIcon
+                            name={item.icon}
+                            className="h-4 w-4 shrink-0 text-[#94a3b8] transition-colors duration-200 group-hover/skill:text-[#080808]"
+                          />
                           <span>{item.name}</span>
                         </span>
                         {item.note ? (
-                          <span className="font-mono text-[11px] tracking-[0.06em] text-[#94a3b8]">
+                          <span className="font-mono text-[11px] tracking-[0.06em] text-[#94a3b8] transition-colors duration-200 group-hover/skill:text-[#080808]/80">
                             {item.note}
                           </span>
                         ) : null}
@@ -300,23 +357,30 @@ export function App() {
           </div>
 
           {/* Asymmetric lead entries */}
-          <div className="space-y-12 sm:space-y-16">
+          <div className="space-y-8 sm:space-y-10">
             {featuredProjects.map((project, index) => (
               <article
                 key={project.id}
-                className="group grid grid-cols-1 gap-6 border-b hairline pb-12 lg:grid-cols-12 lg:items-center lg:gap-10"
+                className="group grid grid-cols-1 gap-6 border border-[#e2e8f0]/20 bg-[#0b0b0c] p-5 transition-colors duration-200 hover:border-[#e2e8f0]/45 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-10"
               >
                 <div
                   className={
                     index % 2 === 0 ? 'lg:col-span-7' : 'lg:order-2 lg:col-span-7'
                   }
                 >
-                  <MediaSlot
-                    src={project.image}
-                    alt={project.title}
-                    aspectClass="aspect-[16/10]"
-                    label={`Project 0${index + 1}`}
-                  />
+                  <button
+                    type="button"
+                    onClick={() => openProject(project.id)}
+                    className="block w-full text-left"
+                    aria-label={`Open ${project.title} details`}
+                  >
+                    <MediaSlot
+                      src={project.image}
+                      alt={project.title}
+                      aspectClass="aspect-[16/10]"
+                      label={`Project 0${index + 1}`}
+                    />
+                  </button>
                 </div>
                 <div
                   className={
@@ -327,7 +391,16 @@ export function App() {
                     0{index + 1} / Featured
                   </p>
                   <h3 className="font-display mt-3 text-3xl leading-[1.1] text-[#f8fafc] sm:text-4xl">
-                    {project.title}
+                    <a
+                      href={`/projects/${project.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openProject(project.id);
+                      }}
+                      className="transition-opacity duration-200 hover:opacity-80"
+                    >
+                      {project.title}
+                    </a>
                   </h3>
                   <p className="mt-4 max-w-[46ch] text-[15px] leading-[1.7] text-[#e2e8f0]/88">
                     {project.description}
@@ -342,61 +415,89 @@ export function App() {
                       </li>
                     ))}
                   </ul>
-                  {(project.repoUrl || project.demoUrl || project.previewUrl) && (
-                    <div className="mt-6 flex flex-wrap gap-3">
-                      {project.repoUrl && (
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]"
-                        >
-                          Repo
-                        </a>
-                      )}
-                      {project.demoUrl && (
-                        <a
-                          href={project.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
-                        >
-                          Demo
-                        </a>
-                      )}
-                      {project.previewUrl && (
-                        <a
-                          href={project.previewUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
-                        >
-                          Preview
-                        </a>
-                      )}
-                    </div>
-                  )}
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <a
+                      href={`/projects/${project.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openProject(project.id);
+                      }}
+                      className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#080808] transition-opacity duration-200 hover:opacity-90"
+                      style={{
+                        backgroundImage:
+                          'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
+                      }}
+                    >
+                      Details
+                    </a>
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]"
+                      >
+                        Repo
+                      </a>
+                    )}
+                    {project.demoUrl && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
+                      >
+                        Demo
+                      </a>
+                    )}
+                    {project.previewUrl && (
+                      <a
+                        href={project.previewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
+                      >
+                        Preview
+                      </a>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}
           </div>
 
           {/* Paired secondary entries */}
-          <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
             {otherProjects.map((project, idx) => (
               <article
                 key={project.id}
-                className="group flex flex-col border-b hairline pb-8"
+                className="group flex flex-col border border-[#e2e8f0]/20 bg-[#0b0b0c] p-5 transition-colors duration-200 hover:border-[#e2e8f0]/45 sm:p-6"
               >
-                <MediaSlot
-                  src={project.image}
-                  alt={project.title}
-                  aspectClass="aspect-[16/9]"
-                  label={`Project 0${featuredProjects.length + idx + 1}`}
-                />
+                <button
+                  type="button"
+                  onClick={() => openProject(project.id)}
+                  className="block w-full text-left"
+                  aria-label={`Open ${project.title} details`}
+                >
+                  <MediaSlot
+                    src={project.image}
+                    alt={project.title}
+                    aspectClass="aspect-[16/9]"
+                    label={`Project 0${featuredProjects.length + idx + 1}`}
+                  />
+                </button>
                 <div className="mt-5 flex items-baseline justify-between gap-3">
                   <h3 className="font-display text-2xl leading-[1.15] text-[#f8fafc] sm:text-3xl">
-                    {project.title}
+                    <a
+                      href={`/projects/${project.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openProject(project.id);
+                      }}
+                      className="transition-opacity duration-200 hover:opacity-80"
+                    >
+                      {project.title}
+                    </a>
                   </h3>
                   {project.status && (
                     <span className="shrink-0 font-mono text-[11px] text-[#94a3b8]">
@@ -417,40 +518,52 @@ export function App() {
                     </li>
                   ))}
                 </ul>
-                {(project.repoUrl || project.demoUrl || project.previewUrl) && (
-                  <div className="mt-auto flex flex-wrap gap-3 pt-5">
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]"
-                      >
-                        Repo
-                      </a>
-                    )}
-                    {project.demoUrl && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
-                      >
-                        Demo
-                      </a>
-                    )}
-                    {project.previewUrl && (
-                      <a
-                        href={project.previewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
-                      >
-                        Preview
-                      </a>
-                    )}
-                  </div>
-                )}
+                <div className="mt-auto flex flex-wrap gap-3 pt-5">
+                  <a
+                    href={`/projects/${project.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openProject(project.id);
+                    }}
+                    className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#080808] transition-opacity duration-200 hover:opacity-90"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
+                    }}
+                  >
+                    Details
+                  </a>
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]"
+                    >
+                      Repo
+                    </a>
+                  )}
+                  {project.demoUrl && (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
+                    >
+                      Demo
+                    </a>
+                  )}
+                  {project.previewUrl && (
+                    <a
+                      href={project.previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
+                    >
+                      Preview
+                    </a>
+                  )}
+                </div>
               </article>
             ))}
           </div>

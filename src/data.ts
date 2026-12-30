@@ -64,6 +64,9 @@ export interface ProjectItem {
   previewUrl?: string;
   featured?: boolean;
   status?: string;
+  role?: string;
+  overview?: string;
+  highlights?: string[];
 }
 
 export interface ExperiencePhoto {
@@ -110,6 +113,7 @@ export const PROFILE = {
   name: 'Rifki Ramdani Azis',
   initials: 'RRA',
   location: 'Bekasi, Indonesia',
+  githubUsername: 'Raa210',
   about:
     "Informatics Engineering student at Universitas Paramadina (GPA 3.79/4.00), focused on web development and IoT. I recently completed an IT Support internship at Ridhoka Salma Sharia Hospital, and I'm open to internships and collaborations.",
   photo: '/photo.jpg',
@@ -205,6 +209,13 @@ export const PROJECTS: ProjectItem[] = [
     title: 'IoT Smart Attendance System',
     description:
       'An attendance system combining RFID card scanning with face recognition, with a web dashboard for real-time monitoring, data management and reporting.',
+    overview:
+      'An attendance system built around dual verification: RFID card scanning paired with OpenCV-based face recognition, connected to an SQLite-backed web dashboard for real-time monitoring, data management and reporting.',
+    highlights: [
+      'RFID card scanning combined with face recognition for attendance capture.',
+      'Web dashboard for real-time monitoring.',
+      'Data management and reporting backed by SQLite.',
+    ],
     tech: ['RFID', 'OpenCV', 'SQLite'],
     image: '/projects/iot-attendance.jpg',
     repoUrl: 'https://github.com/reykadiva/AbsenProject',
@@ -215,6 +226,13 @@ export const PROJECTS: ProjectItem[] = [
     title: 'AfterCredits',
     description:
       "A mobile movie community app inspired by Letterboxd. Discover films from TMDB, keep watchlists, write reviews, join discussions and follow friends' activity.",
+    overview:
+      "A mobile movie community application built with Flutter and Supabase, drawing inspiration from Letterboxd. Users can browse films powered by the TMDB API, maintain personal watchlists, publish reviews, participate in discussions and follow friends' activity.",
+    highlights: [
+      'Film discovery integrated with the TMDB API.',
+      'Personal watchlists and written movie reviews.',
+      "Community discussions and following friends' activity via Supabase.",
+    ],
     tech: ['Flutter', 'Supabase', 'TMDB API'],
     image: '/projects/aftercredits.jpg',
     repoUrl: 'https://github.com/Raa210/aftercredits-flutter',
@@ -225,6 +243,13 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Dunia Matematika',
     description:
       'A math adventure game for first-grade students with five levels, selectable characters, stars and points.',
+    overview:
+      'An interactive math adventure game designed for first-grade students. Built with Next.js, Tailwind CSS, Framer Motion and Zustand, it guides learners through five levels with selectable characters, star collection and point scoring.',
+    highlights: [
+      'Five sequential math levels tailored for first-grade students.',
+      'Selectable characters for players.',
+      'Star and point progression managed with Zustand.',
+    ],
     tech: ['Next.js', 'Tailwind CSS', 'Framer Motion', 'Zustand'],
     image: '/projects/dunia-matematika.jpg',
     repoUrl: 'https://github.com/Raa210/math-game',
@@ -235,6 +260,14 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Bumi Kita',
     description:
       'A food-rescue mobile app that helps reduce food waste. I worked as UI/UX designer and programmer, alongside one fellow designer.',
+    role: 'UI/UX designer and programmer (with one fellow designer)',
+    overview:
+      'A food-rescue mobile app aimed at helping reduce food waste. Designed in Figma and built with Flutter, where I contributed both UI/UX design and programming alongside one fellow designer.',
+    highlights: [
+      'Mobile food-rescue concept focused on reducing food waste.',
+      'UI/UX flows designed in Figma (preview link available).',
+      'Application development using Flutter.',
+    ],
     tech: ['Flutter', 'Figma'],
     image: '/projects/bumi-kita.jpg',
     previewUrl:
