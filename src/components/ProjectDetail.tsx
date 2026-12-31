@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { PROFILE, PROJECTS, type ProjectItem } from '../data';
+import { useScrollReveal } from '../lib/useScrollReveal';
 import { MediaSlot } from './MediaSlot';
+import { ProjectExternalLinks } from './ProjectExternalLinks';
 
 interface ProjectDetailProps {
   project: ProjectItem;
@@ -9,6 +11,8 @@ interface ProjectDetailProps {
 }
 
 export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetailProps) {
+  useScrollReveal(project.id);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     const prevTitle = document.title;
@@ -65,46 +69,13 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#f8fafc] hover:text-[#080808]"
-              >
-                Source Code
-              </a>
-            )}
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#080808] transition-opacity duration-200 hover:opacity-90"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
-                }}
-              >
-                Live Demo
-              </a>
-            )}
-            {project.previewUrl && (
-              <a
-                href={project.previewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#f8fafc] hover:bg-[#f8fafc] hover:text-[#080808]"
-              >
-                Figma Preview
-              </a>
-            )}
+          <div className="hero-rise flex flex-wrap gap-3 lg:col-span-4 lg:justify-end" style={{ animationDelay: '160ms' }}>
+            <ProjectExternalLinks project={project} />
           </div>
         </section>
 
         {/* Primary visual */}
-        <section className="py-10 sm:py-12">
+        <section className="reveal py-10 sm:py-12">
           <div className="border border-[#e2e8f0]/20 bg-[#0b0b0c] p-2 sm:p-3">
             <MediaSlot
               src={project.image}
@@ -118,7 +89,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
 
         {/* Structured factual details */}
         <section className="grid grid-cols-1 gap-10 border-t hairline py-12 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-4">
+          <div className="reveal space-y-6 lg:col-span-4">
             <div className="border border-[#e2e8f0]/18 bg-[#0b0b0c] p-5">
               <h2 className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
                 Tech Stack
@@ -157,7 +128,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
           </div>
 
           <div className="space-y-8 lg:col-span-8">
-            <div>
+            <div className="reveal">
               <h2 className="font-display text-silver-gradient text-3xl leading-tight sm:text-4xl">
                 Overview
               </h2>
@@ -167,7 +138,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
             </div>
 
             {project.problem && (
-              <div className="border-t hairline pt-8">
+              <div className="reveal border-t hairline pt-8">
                 <h2 className="font-display text-silver-gradient text-3xl leading-tight sm:text-4xl">
                   The Problem
                 </h2>
@@ -178,7 +149,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
             )}
 
             {project.howItWorks && project.howItWorks.length > 0 && (
-              <div className="border-t hairline pt-8">
+              <div className="reveal border-t hairline pt-8">
                 <h2 className="font-mono text-[11px] tracking-[0.12em] text-[#cbd5e1] uppercase">
                   How It Works
                 </h2>
@@ -204,7 +175,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
             )}
 
             {project.highlights && project.highlights.length > 0 && (
-              <div className="border-t hairline pt-8">
+              <div className="reveal border-t hairline pt-8">
                 <h2 className="font-mono text-[11px] tracking-[0.12em] text-[#cbd5e1] uppercase">
                   Key Features
                 </h2>
@@ -229,7 +200,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
 
         {/* Next project navigation */}
         {nextProject && nextProject.id !== project.id && (
-          <section className="border-t hairline pt-10">
+          <section className="reveal border-t hairline pt-10">
             <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
               Next Project
             </p>

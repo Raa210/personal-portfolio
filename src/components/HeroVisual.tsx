@@ -1,4 +1,5 @@
-import { Component, Suspense, lazy, type ReactNode, useEffect, useState } from 'react';
+import { Component, Suspense, lazy, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { PROFILE } from '../data';
 import { createLanyardAssets, type LanyardAssets } from '../lib/lanyardTextures';
 
@@ -85,7 +86,8 @@ function PortraitFallback({ photoFailed }: { photoFailed: boolean }) {
   );
 }
 
-export function HeroVisual() {
+export function HeroVisual({ sectionRef }: { sectionRef?: RefObject<HTMLElement | null> }) {
+  const slotRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [webglOk, setWebglOk] = useState(false);
   const [photoStatus, setPhotoStatus] = useState<'loading' | 'ok' | 'missing'>('loading');
@@ -128,17 +130,48 @@ export function HeroVisual() {
 
   const showInteractive = webglOk && !reducedMotion && photoStatus === 'ok' && assets !== null;
   const fallback = <PortraitFallback photoFailed={photoStatus !== 'ok'} />;
+  const portalHost = sectionRef?.current;
 
   if (!showInteractive) {
     return (
-      <div className="relative h-[440px] w-full sm:h-[480px] lg:h-[490px]">
+      <div ref={slotRef} className="relative h-[440px] w-full sm:h-[480px] lg:h-[490px]">
         {fallback}
       </div>
     );
   }
 
+  const lanyardNode = (
+    <LanyardErrorBoundary fallback={fallback}>
+      <Suspense fallback={null}>
+        <Lanyard
+          frontImage={assets.frontImage}
+          backImage={assets.backImage}
+          strapImage={assets.strapImage}
+          imageFit="cover"
+          cardColor="#0c0c0e"
+          strapColor="#121215"
+          metal="silver"
+          finish="matte"
+          orientation="portrait"
+          cornerRadius={0.14}
+          size={0.64}
+          anchor="center"
+          strapLength={0.42}
+          strapWidth={0.78}
+          breeze={0.35}
+          gravity={1}
+          damping={0.55}
+          elasticity={0.44}
+          interactive
+          intro
+          slotRef={sectionRef ? slotRef : undefined}
+        />
+      </Suspense>
+    </LanyardErrorBoundary>
+  );
+
   return (
-    <div className="relative h-[440px] w-full sm:h-[480px] lg:h-[490px]">
+    <div ref={slotRef} className="relative h-[440px] w-full sm:h-[480px] lg:h-[490px]">
       <img
         src={PROFILE.photo}
         alt={PROFILE.name}
@@ -147,32 +180,12 @@ export function HeroVisual() {
         fetchPriority="high"
         className="sr-only"
       />
-      <LanyardErrorBoundary fallback={fallback}>
-        <Suspense fallback={fallback}>
-          <Lanyard
-            frontImage={assets.frontImage}
-            backImage={assets.backImage}
-            strapImage={assets.strapImage}
-            imageFit="cover"
-            cardColor="#0c0c0e"
-            strapColor="#121215"
-            metal="silver"
-            finish="matte"
-            orientation="portrait"
-            cornerRadius={0.14}
-            size={0.64}
-            anchor="center"
-            strapLength={0.42}
-            strapWidth={0.78}
-            breeze={0.35}
-            gravity={1}
-            damping={0.55}
-            elasticity={0.44}
-            interactive
-            intro
-          />
-        </Suspense>
-      </LanyardErrorBoundary>
+      {portalHost
+        ? createPortal(
+            <div className="pointer-events-none absolute inset-0 z-30">{lanyardNode}</div>,
+            portalHost
+          )
+        : null}
       <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center font-mono text-[11px] tracking-[0.06em] text-[#94a3b8]">
         Drag to swing, tap to flip
       </p>

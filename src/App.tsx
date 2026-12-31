@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DockNavbar } from './components/DockNavbar';
 import { GitHubActivity } from './components/GitHubActivity';
 import { HeroVisual } from './components/HeroVisual';
 import { ContactIcon, SkillIcon } from './components/Icons';
 import { MediaSlot } from './components/MediaSlot';
 import { ProjectDetail } from './components/ProjectDetail';
+import { ProjectExternalLinks } from './components/ProjectExternalLinks';
 import ShapeGrid from './components/ShapeGrid';
 import {
   CONTACT_LINKS,
@@ -15,6 +16,7 @@ import {
   SKILL_GROUPS,
   WHAT_I_DO,
 } from './data';
+import { useScrollReveal } from './lib/useScrollReveal';
 
 function ExperiencePhotoFrame({ src, alt }: { src: string; alt: string }) {
   return (
@@ -39,12 +41,15 @@ function getProjectSlugFromPath(pathname: string): string | null {
 }
 
 export function App() {
+  const homeSectionRef = useRef<HTMLElement>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(() =>
     typeof window !== 'undefined' ? getProjectSlugFromPath(window.location.pathname) : null
   );
   const [activeSection, setActiveSection] = useState<string>('home');
   const [cvState, setCvState] = useState<'checking' | 'ready' | 'missing'>('checking');
   const [cvNotice, setCvNotice] = useState<string | null>(null);
+
+  useScrollReveal(activeProjectId, activeProjectId === null);
 
   useEffect(() => {
     if (!window.matchMedia('(hover: none)').matches) return undefined;
@@ -175,6 +180,7 @@ export function App() {
         {/* HOME (full-bleed ShapeGrid scoped exclusively to this section) */}
         <section
           id="home"
+          ref={homeSectionRef}
           aria-labelledby="home-title"
           className="relative overflow-hidden"
         >
@@ -199,20 +205,30 @@ export function App() {
           </div>
           <div className="relative z-10 mx-auto grid min-h-0 w-[92vw] max-w-[1440px] grid-cols-1 items-center gap-8 pt-24 pb-12 sm:pb-14 lg:min-h-[72svh] lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-8">
           <div className="flex flex-col items-start lg:col-span-6">
-            <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
+            <p
+              className="hero-rise font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase"
+              style={{ animationDelay: '0ms' }}
+            >
               {PROFILE.location}
             </p>
             <h1
               id="home-title"
-              className="font-display text-silver-gradient mt-4 text-[clamp(3rem,6.6vw,5.75rem)] leading-[0.98] tracking-[-0.01em]"
+              className="hero-rise font-display text-silver-gradient mt-4 text-[clamp(3rem,6.6vw,5.75rem)] leading-[0.98] tracking-[-0.01em]"
+              style={{ animationDelay: '70ms' }}
             >
               {PROFILE.name}
             </h1>
-            <p className="mt-6 max-w-[54ch] text-[15px] leading-[1.7] text-[#e2e8f0]/90 sm:text-[16px]">
+            <p
+              className="hero-rise mt-6 max-w-[54ch] text-[15px] leading-[1.7] text-[#e2e8f0]/90 sm:text-[16px]"
+              style={{ animationDelay: '170ms' }}
+            >
               {PROFILE.about}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div
+              className="hero-rise mt-8 flex flex-wrap items-center gap-3"
+              style={{ animationDelay: '260ms' }}
+            >
               {cvState === 'ready' ? (
                 <a
                   href={PROFILE.cvUrl}
@@ -254,7 +270,7 @@ export function App() {
           </div>
 
           <div className="lg:col-span-6">
-            <HeroVisual />
+            <HeroVisual sectionRef={homeSectionRef} />
           </div>
           </div>
 
@@ -262,7 +278,7 @@ export function App() {
             aria-labelledby="what-i-do-title"
             className="relative z-10 mx-auto w-[92vw] max-w-[1440px] border-t hairline py-12 sm:py-14"
           >
-            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div className="reveal mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <h2
                 id="what-i-do-title"
                 className="font-display text-silver-gradient text-3xl leading-tight sm:text-4xl"
@@ -271,10 +287,11 @@ export function App() {
               </h2>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {WHAT_I_DO.map((item) => (
+              {WHAT_I_DO.map((item, idx) => (
                 <article
                   key={item.id}
-                  className="border border-[#e2e8f0]/18 bg-[#0b0b0c]/85 p-5 sm:p-6"
+                  className="reveal border border-[#e2e8f0]/18 bg-[#0b0b0c]/85 p-5 sm:p-6"
+                  style={{ transitionDelay: `${idx * 70}ms` }}
                 >
                   <h3 className="font-display text-xl leading-tight text-[#f8fafc] sm:text-2xl">
                     {item.title}
@@ -295,7 +312,7 @@ export function App() {
           aria-labelledby="projects-title"
           className="border-t hairline py-20 sm:py-24"
         >
-          <div className="mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="reveal mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
                 01 / Selected Work
@@ -317,7 +334,7 @@ export function App() {
             {featuredProjects.map((project, index) => (
               <article
                 key={project.id}
-                className="media-card group grid grid-cols-1 gap-6 border border-[#e2e8f0]/20 bg-[#0b0b0c] p-5 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-10"
+                className="reveal media-card group grid grid-cols-1 gap-6 border border-[#e2e8f0]/20 bg-[#0b0b0c] p-5 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-10"
               >
                 <div
                   className={
@@ -384,23 +401,9 @@ export function App() {
                           'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
                       }}
                     >
-                      View Details
+                      Detail
                     </a>
-                    {project.repoUrl && (
-                      <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]">
-                        Source Code
-                      </a>
-                    )}
-                    {project.demoUrl && (
-                      <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]">
-                        Live Demo
-                      </a>
-                    )}
-                    {project.previewUrl && (
-                      <a href={project.previewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]">
-                        Figma Preview
-                      </a>
-                    )}
+                    <ProjectExternalLinks project={project} />
                   </div>
                 </div>
               </article>
@@ -412,7 +415,8 @@ export function App() {
             {otherProjects.map((project, idx) => (
               <article
                 key={project.id}
-                className="media-card group flex flex-col border border-[#e2e8f0]/20 bg-[#0b0b0c] p-5 sm:p-6"
+                className="reveal media-card group flex flex-col border border-[#e2e8f0]/20 bg-[#0b0b0c] p-5 sm:p-6"
+                style={{ transitionDelay: `${idx * 70}ms` }}
               >
                 <button type="button" onClick={() => openProject(project.id)} className="block w-full text-left" aria-label={`Open ${project.title} details`}>
                   <MediaSlot src={project.image} alt={project.title} aspectClass="aspect-[16/9]" label={`Project 0${featuredProjects.length + idx + 1}`} />
@@ -430,10 +434,8 @@ export function App() {
                   {project.tech.map((t) => <li key={t} className="border hairline px-2 py-0.5 font-mono text-[11px] text-[#cbd5e1]">{t}</li>)}
                 </ul>
                 <div className="mt-auto flex flex-wrap gap-3 pt-5">
-                  <a href={`/projects/${project.id}`} onClick={(e) => { e.preventDefault(); openProject(project.id); }} className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#080808] transition-opacity duration-200 hover:opacity-90" style={{ backgroundImage: 'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)' }}>View Details</a>
-                  {project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]">Source Code</a>}
-                  {project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]">Live Demo</a>}
-                  {project.previewUrl && <a href={project.previewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]">Figma Preview</a>}
+                  <a href={`/projects/${project.id}`} onClick={(e) => { e.preventDefault(); openProject(project.id); }} className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#080808] transition-opacity duration-200 hover:opacity-90" style={{ backgroundImage: 'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)' }}>Detail</a>
+                  <ProjectExternalLinks project={project} compact />
                 </div>
               </article>
             ))}
@@ -445,7 +447,7 @@ export function App() {
 
         {/* SKILLS */}
         <section id="skills" aria-labelledby="skills-title" className="border-t hairline py-20 sm:py-24">
-          <div className="mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="reveal mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
                 02 / Capabilities
@@ -466,7 +468,7 @@ export function App() {
             {technicalGroups.map((group) => (
               <div
                 key={group.id}
-                className="grid grid-cols-1 gap-5 py-7 lg:grid-cols-12 lg:items-start lg:gap-8"
+                className="reveal grid grid-cols-1 gap-5 py-7 lg:grid-cols-12 lg:items-start lg:gap-8"
               >
                 <div className="lg:col-span-3">
                   <h3 className="font-mono text-[11px] tracking-[0.1em] text-[#cbd5e1] uppercase">
@@ -495,7 +497,8 @@ export function App() {
             {humanGroups.map((group, idx) => (
               <div
                 key={group.id}
-                className={idx === 0 ? 'lg:col-span-8' : 'lg:col-span-4'}
+                className={idx === 0 ? 'reveal lg:col-span-8' : 'reveal lg:col-span-4'}
+                style={{ transitionDelay: `${idx * 70}ms` }}
               >
                 <h3 className="mb-4 font-mono text-[11px] tracking-[0.1em] text-[#cbd5e1] uppercase">
                   {group.label}
@@ -551,7 +554,7 @@ export function App() {
           aria-labelledby="experience-title"
           className="border-t hairline py-20 sm:py-24"
         >
-          <div className="mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="reveal mb-10 flex flex-col gap-3 border-b hairline pb-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
                 03 / Background
@@ -578,7 +581,7 @@ export function App() {
                 </div>
                 <div className="divide-y hairline border-t hairline border-b lg:col-span-9">
                   {group.entries.map((entry) => (
-                    <article key={entry.id} className="py-7">
+                    <article key={entry.id} className="reveal py-7">
                       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                         <div>
                           <h4 className="font-display text-2xl leading-[1.15] text-[#f8fafc] sm:text-[1.75rem]">
@@ -657,7 +660,7 @@ export function App() {
           className="border-t hairline pt-20 pb-16 sm:pt-24 sm:pb-20"
         >
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-5">
+            <div className="reveal lg:col-span-5">
               <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8] uppercase">
                 04 / Reach Out
               </p>
@@ -672,7 +675,7 @@ export function App() {
               </p>
             </div>
 
-            <ul className="divide-y hairline border-t hairline border-b lg:col-span-7">
+            <ul className="reveal divide-y hairline border-t hairline border-b lg:col-span-7" style={{ transitionDelay: '80ms' }}>
               {CONTACT_LINKS.map((link) => (
                 <li key={link.id}>
                   <a

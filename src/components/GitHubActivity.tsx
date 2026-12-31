@@ -122,7 +122,7 @@ export function GitHubActivity() {
   return (
     <section
       aria-labelledby="github-activity-title"
-      className="border-t hairline py-14 sm:py-16"
+      className="reveal border-t hairline py-14 sm:py-16"
     >
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>

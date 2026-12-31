@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import * as THREE from 'three';
 
 type Orientation = 'portrait' | 'landscape';
@@ -39,6 +39,7 @@ export interface LanyardProps {
   breeze?: number;
   interactive?: boolean;
   intro?: boolean;
+  slotRef?: RefObject<HTMLElement | null>;
   className?: string;
   style?: CSSProperties;
 }
@@ -888,6 +889,7 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  slotRef,
   className = '',
   style
 }: LanyardProps) => {
@@ -937,7 +939,7 @@ const Lanyard = ({
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1;
     const canvas = renderer.domElement;
-    canvas.className = 'block w-full h-full';
+    canvas.className = slotRef ? 'block w-full h-full pointer-events-none' : 'block w-full h-full';
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
 
@@ -1079,12 +1081,42 @@ const Lanyard = ({
 
     const frameView = () => {
       const s = settingsRef.current!;
-      const aspect = view.width / view.height;
-      let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
-      const minimumWidth = layout.width / 0.72;
-      if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
-      const viewWidth = viewHeight * aspect;
-      camera.aspect = aspect;
+      const slot = slotRef?.current;
+      let viewHeight = 0;
+      let anchorX = 0;
+      let anchorY = 0;
+      let cardTop = 0;
+
+      if (slot && slot.clientWidth > 0 && slot.clientHeight > 0) {
+        const cRect = container.getBoundingClientRect();
+        const sRect = slot.getBoundingClientRect();
+        const slotW = Math.max(1, sRect.width);
+        const slotH = Math.max(1, sRect.height);
+        const slotLeft = sRect.left - cRect.left;
+        const slotTop = sRect.top - cRect.top;
+        const slotAspect = slotW / slotH;
+        let slotViewH = layout.height / clamp(s.size, 0.15, 0.9);
+        const minimumWidth = layout.width / 0.72;
+        if (slotViewH * slotAspect < minimumWidth) slotViewH = minimumWidth / slotAspect;
+        const worldPerPx = slotViewH / slotH;
+        viewHeight = view.height * worldPerPx;
+        const slotCxPx = slotLeft + slotW * (ANCHORS[s.anchor] ?? 0.5);
+        anchorX = (slotCxPx - view.width / 2) * worldPerPx;
+        const slotTopWorld = (view.height / 2 - slotTop) * worldPerPx;
+        anchorY = slotTop <= 180 ? viewHeight / 2 + 0.2 : slotTopWorld + 0.2;
+        cardTop = slotTopWorld - slotViewH * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+      } else {
+        const aspect = view.width / view.height;
+        viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
+        const minimumWidth = layout.width / 0.72;
+        if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
+        const viewWidth = viewHeight * aspect;
+        anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
+        anchorY = viewHeight / 2 + 0.2;
+        cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+      }
+
+      camera.aspect = view.width / view.height;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
@@ -1092,9 +1124,6 @@ const Lanyard = ({
       foilUniforms.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
-      const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
-      const anchorY = viewHeight / 2 + 0.2;
-      const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -1120,7 +1149,14 @@ const Lanyard = ({
         ring.position.set(0, layout.ringY, 0);
         applied.framingKey = '';
       }
-      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+      const slot = slotRef?.current;
+      const slotRect = slot ? slot.getBoundingClientRect() : null;
+      const cRect = slot ? container.getBoundingClientRect() : null;
+      const slotKey =
+        slotRect && cRect
+          ? `${Math.round(slotRect.left - cRect.left)},${Math.round(slotRect.top - cRect.top)},${Math.round(slotRect.width)},${Math.round(slotRect.height)}`
+          : '';
+      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}|${slotKey}`;
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) {
@@ -1338,7 +1374,8 @@ const Lanyard = ({
     };
 
     const setCursor = (value: string) => {
-      if (canvas.style.cursor !== value) canvas.style.cursor = value;
+      const target = slotRef ? container.closest('section') ?? canvas : canvas;
+      if (target.style.cursor !== value) target.style.cursor = value;
     };
 
     const flip = (point: THREE.Vector3) => {
@@ -1353,8 +1390,12 @@ const Lanyard = ({
       body.angular.addScaledVector(up, FLIP_SPIN * direction);
     };
 
+    const isInteractiveTarget = (target: EventTarget | null) =>
+      target instanceof Element && !!target.closest('a, button, input, textarea, select, [role="button"]');
+
     const onPointerDown = (event: PointerEvent) => {
       if (!settingsRef.current!.interactive || event.button > 0) return;
+      if (slotRef && isInteractiveTarget(event.target)) return;
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
@@ -1366,7 +1407,7 @@ const Lanyard = ({
         target: hit.point.clone()
       };
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
-      canvas.setPointerCapture?.(event.pointerId);
+      if (!slotRef) canvas.setPointerCapture?.(event.pointerId);
       setCursor('grabbing');
       event.preventDefault();
       start();
@@ -1382,6 +1423,13 @@ const Lanyard = ({
         return;
       }
       if (event.pointerType === 'touch') return;
+      if (slotRef && isInteractiveTarget(event.target)) {
+        if (hovering) {
+          hovering = false;
+          setCursor('');
+        }
+        return;
+      }
       hovering = !!pickCard();
       setCursor(hovering ? 'grab' : '');
     };
@@ -1391,23 +1439,34 @@ const Lanyard = ({
       sim.grab = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
-      canvas.releasePointerCapture?.(event.pointerId);
+      if (!slotRef) canvas.releasePointerCapture?.(event.pointerId);
       setCursor(hovering && event.pointerType !== 'touch' ? 'grab' : '');
+      start();
+    };
+
+    const onWindowBlur = () => {
+      if (!sim.grab) return;
+      sim.grab = null;
+      press = null;
+      setCursor('');
       start();
     };
 
     const onTouchStart = (event: TouchEvent) => {
       if (!settingsRef.current!.interactive || event.touches.length !== 1) return;
+      if (slotRef && isInteractiveTarget(event.target)) return;
       toPointer(event.touches[0]);
       if (pickCard()) event.preventDefault();
     };
 
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
-    canvas.addEventListener('lostpointercapture', onPointerUp);
-    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    const eventHost: EventTarget = slotRef ? window : canvas;
+    eventHost.addEventListener('pointerdown', onPointerDown as EventListener);
+    eventHost.addEventListener('pointermove', onPointerMove as EventListener);
+    eventHost.addEventListener('pointerup', onPointerUp as EventListener);
+    eventHost.addEventListener('pointercancel', onPointerUp as EventListener);
+    if (slotRef) window.addEventListener('blur', onWindowBlur);
+    if (!slotRef) canvas.addEventListener('lostpointercapture', onPointerUp);
+    eventHost.addEventListener('touchstart', onTouchStart as EventListener, { passive: false });
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
@@ -1420,6 +1479,7 @@ const Lanyard = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    if (slotRef?.current) resizeObserver.observe(slotRef.current);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
@@ -1440,12 +1500,14 @@ const Lanyard = ({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerUp);
-      canvas.removeEventListener('lostpointercapture', onPointerUp);
-      canvas.removeEventListener('touchstart', onTouchStart);
+      eventHost.removeEventListener('pointerdown', onPointerDown as EventListener);
+      eventHost.removeEventListener('pointermove', onPointerMove as EventListener);
+      eventHost.removeEventListener('pointerup', onPointerUp as EventListener);
+      eventHost.removeEventListener('pointercancel', onPointerUp as EventListener);
+      if (slotRef) window.removeEventListener('blur', onWindowBlur);
+      if (!slotRef) canvas.removeEventListener('lostpointercapture', onPointerUp);
+      eventHost.removeEventListener('touchstart', onTouchStart as EventListener);
+      setCursor('');
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
