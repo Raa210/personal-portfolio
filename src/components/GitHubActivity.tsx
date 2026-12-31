@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PROFILE } from '../data';
 
 interface ContributionDay {
@@ -34,6 +34,7 @@ export function GitHubActivity() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [days, setDays] = useState<ContributionDay[]>([]);
   const [total, setTotal] = useState<number>(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,7 +84,6 @@ export function GitHubActivity() {
       if (!sample) return;
       const month = Number(sample.date.split('-')[1]) - 1;
       if (month !== lastMonth) {
-        // Skip cramped label on very first partial column
         if (index > 0 || col.filter(Boolean).length >= 4) {
           labels.push({ index, label: MONTH_NAMES[month] });
         }
@@ -91,8 +91,33 @@ export function GitHubActivity() {
       }
     });
 
+    // Drop the first month label if the next month starts fewer than 3 columns away
+    if (
+      labels.length >= 2 &&
+      (labels[1].index - labels[0].index < 3 ||
+        labels[0].index < 3 && labels[1].index < 6)
+    ) {
+      labels.shift();
+    }
+
     return { weeks: cols, monthLabels: labels };
   }, [days]);
+
+  // Default horizontal scroll position to the most recent month on narrow viewports
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const updatePosition = () => {
+      el.scrollLeft = Math.max(0, el.scrollWidth - el.clientWidth);
+    };
+    const raf = requestAnimationFrame(updatePosition);
+    const timeout = window.setTimeout(updatePosition, 120);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timeout);
+    };
+  }, [status, weeks.length]);
 
   return (
     <section
@@ -157,18 +182,34 @@ export function GitHubActivity() {
 
         {status === 'ready' && (
           <>
-            <div className="overflow-x-auto pb-2 [scrollbar-width:thin]">
-              <div className="inline-block min-w-max">
+            <div
+              ref={scrollRef}
+              className="overflow-x-auto pb-2 [scrollbar-width:thin]"
+            >
+              <div
+                className={`w-full ${weeks.length > 40 ? 'min-w-max sm:min-w-0' : ''}`}
+                style={
+                  {
+                    minWidth: weeks.length > 40
+                      ? `max(100%, ${weeks.length * 10 + Math.max(0, weeks.length - 1) * 3}px)`
+                      : '100%',
+                  } as CSSProperties
+                }
+              >
                 {/* Month labels */}
                 <div
                   className="mb-2 grid gap-[3px] font-mono text-[11px] text-[#94a3b8]"
-                  style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 12px))` }}
+                  style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(10px, 1fr))` }}
                 >
                   {weeks.map((_, wi) => {
                     const hit = monthLabels.find((m) => m.index === wi);
                     return (
-                      <span key={wi} className="leading-none whitespace-nowrap">
-                        {hit ? hit.label : ''}
+                      <span key={wi} className="relative h-3.5 overflow-visible leading-none">
+                        {hit ? (
+                          <span className="absolute bottom-0 left-0 whitespace-nowrap">
+                            {hit.label}
+                          </span>
+                        ) : null}
                       </span>
                     );
                   })}
@@ -179,14 +220,14 @@ export function GitHubActivity() {
                   role="img"
                   aria-label={`GitHub contribution heatmap for ${PROFILE.githubUsername}: ${total} contributions in the last year`}
                   className="grid gap-[3px]"
-                  style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}
+                  style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(10px, 1fr))` }}
                 >
                   {weeks.map((week, wi) => (
                     <div key={wi} className="grid grid-rows-7 gap-[3px]">
                       {Array.from({ length: 7 }).map((__, di) => {
                         const day = week[di] ?? null;
                         if (!day) {
-                          return <span key={di} className="h-[12px] w-[12px]" aria-hidden="true" />;
+                          return <span key={di} className="aspect-square w-full" aria-hidden="true" />;
                         }
                         const level = Math.min(4, Math.max(0, day.level)) as 0 | 1 | 2 | 3 | 4;
                         const label = `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${formatDate(day.date)}`;
@@ -194,7 +235,7 @@ export function GitHubActivity() {
                           <span
                             key={day.date}
                             title={label}
-                            className="h-[12px] w-[12px] rounded-[2px] border border-[#f8fafc]/[0.06]"
+                            className="aspect-square w-full rounded-[2px] border border-[#f8fafc]/[0.06]"
                             style={{ backgroundColor: LEVEL_COLORS[level] }}
                           />
                         );

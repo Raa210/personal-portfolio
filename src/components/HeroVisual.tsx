@@ -131,14 +131,14 @@ export function HeroVisual() {
 
   if (!showInteractive) {
     return (
-      <div className="relative h-[480px] w-full sm:h-[540px] lg:h-[620px]">
+      <div className="relative h-[440px] w-full sm:h-[480px] lg:h-[490px]">
         {fallback}
       </div>
     );
   }
 
   return (
-    <div className="relative h-[480px] w-full sm:h-[540px] lg:h-[640px]">
+    <div className="relative h-[440px] w-full sm:h-[480px] lg:h-[490px]">
       <img
         src={PROFILE.photo}
         alt={PROFILE.name}

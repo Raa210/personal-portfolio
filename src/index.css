@@ -81,6 +81,36 @@
   border-color: rgba(226, 232, 240, 0.28);
 }
 
+/* Shared hover & touch-focus framing for Projects cards and Experience photos */
+.media-card {
+  border-color: rgba(226, 232, 240, 0.2);
+  transition: border-color 200ms ease;
+}
+
+.media-card-img {
+  transition: transform 500ms ease-out;
+}
+
+@media (hover: hover) {
+  .media-card:hover {
+    border-color: rgba(226, 232, 240, 0.45);
+  }
+
+  .media-card:hover .media-card-img {
+    transform: scale(1.02);
+  }
+}
+
+@media (hover: none) {
+  .media-card[data-in-view='true'] {
+    border-color: rgba(226, 232, 240, 0.45);
+  }
+
+  .media-card[data-in-view='true'] .media-card-img {
+    transform: scale(1.02);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -92,5 +122,10 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .media-card-img {
+    transition: none !important;
+    transform: none !important;
   }
 }

@@ -3,6 +3,12 @@ export interface NavItem {
   label: string;
 }
 
+export interface WhatIDoItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
 export type SkillIconKey =
   | 'nextjs'
   | 'react'
@@ -105,10 +111,31 @@ export interface ContactLink {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home' },
-  { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
+];
+
+export const WHAT_I_DO: WhatIDoItem[] = [
+  {
+    id: 'web-mobile',
+    title: 'Web & Mobile Development',
+    description:
+      'Building responsive websites and mobile apps, from interface to database.',
+  },
+  {
+    id: 'iot-systems',
+    title: 'IoT Systems',
+    description:
+      'Connecting sensors and embedded devices to web dashboards for real-time monitoring.',
+  },
+  {
+    id: 'it-support',
+    title: 'IT Support',
+    description:
+      'Troubleshooting hardware, software, and networks, and keeping IT assets documented.',
+  },
 ];
 
 export const PROFILE = {

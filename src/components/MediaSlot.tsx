@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface MediaSlotProps {
   src: string;
@@ -18,16 +18,32 @@ export function MediaSlot({
   priority = false,
 }: MediaSlotProps) {
   const [failed, setFailed] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     setFailed(false);
   }, [src]);
 
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || !window.matchMedia('(hover: none)').matches) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '-40% 0px -40% 0px', threshold: 0 }
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
   const fileName = src.split('/').pop() ?? src;
 
   return (
     <div
-      className={`relative w-full overflow-hidden border hairline bg-[#0d0d0e] ${aspectClass}`}
+      ref={frameRef}
+      data-in-view={inView ? 'true' : undefined}
+      className={`media-card relative w-full overflow-hidden border bg-[#0d0d0e] ${aspectClass}`}
     >
       {!failed ? (
         <img
@@ -38,7 +54,7 @@ export function MediaSlot({
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           onError={() => setFailed(true)}
-          className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.02] ${
+          className={`media-card-img h-full w-full ${
             fit === 'contain' ? 'object-contain bg-[#09090a]' : 'object-cover'
           }`}
         />
