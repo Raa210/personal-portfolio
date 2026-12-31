@@ -36,7 +36,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex min-h-[44px] items-center border hairline px-4 font-mono text-[11px] tracking-[0.08em] text-[#e2e8f0] uppercase transition-colors duration-200 hover:border-[#f8fafc] hover:bg-[#f8fafc] hover:text-[#080808]"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border hairline px-4 font-mono text-[11px] tracking-[0.08em] text-[#e2e8f0] uppercase transition-colors duration-200 hover:border-[#f8fafc] hover:bg-[#f8fafc] hover:text-[#080808]"
           >
             Back to Projects
           </button>
@@ -166,10 +166,47 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
               </p>
             </div>
 
+            {project.problem && (
+              <div className="border-t hairline pt-8">
+                <h2 className="font-display text-silver-gradient text-3xl leading-tight sm:text-4xl">
+                  The Problem
+                </h2>
+                <p className="mt-4 max-w-[66ch] text-[15px] leading-[1.78] text-[#e2e8f0]/90">
+                  {project.problem}
+                </p>
+              </div>
+            )}
+
+            {project.howItWorks && project.howItWorks.length > 0 && (
+              <div className="border-t hairline pt-8">
+                <h2 className="font-mono text-[11px] tracking-[0.12em] text-[#cbd5e1] uppercase">
+                  How It Works
+                </h2>
+                <ol className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {project.howItWorks.map((step, idx) => (
+                    <li
+                      key={step.title}
+                      className="border border-[#e2e8f0]/18 bg-[#0b0b0c] p-5"
+                    >
+                      <p className="font-mono text-[11px] tracking-[0.12em] text-[#94a3b8]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </p>
+                      <h3 className="mt-2 text-[15px] font-medium text-[#f8fafc]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1.5 text-[14px] leading-[1.68] text-[#e2e8f0]/88">
+                        {step.text}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {project.highlights && project.highlights.length > 0 && (
               <div className="border-t hairline pt-8">
                 <h2 className="font-mono text-[11px] tracking-[0.12em] text-[#cbd5e1] uppercase">
-                  Key Components
+                  Key Features
                 </h2>
                 <ul className="mt-4 divide-y hairline border-t hairline border-b">
                   {project.highlights.map((item) => (

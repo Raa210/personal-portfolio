@@ -66,6 +66,8 @@ export interface ProjectItem {
   status?: string;
   role?: string;
   overview?: string;
+  problem?: string;
+  howItWorks?: { title: string; text: string }[];
   highlights?: string[];
 }
 
@@ -210,13 +212,35 @@ export const PROJECTS: ProjectItem[] = [
     description:
       'An attendance system combining RFID card scanning with face recognition, with a web dashboard for real-time monitoring, data management and reporting.',
     overview:
-      'An attendance system built around dual verification: RFID card scanning paired with OpenCV-based face recognition, connected to an SQLite-backed web dashboard for real-time monitoring, data management and reporting.',
-    highlights: [
-      'RFID card scanning combined with face recognition for attendance capture.',
-      'Web dashboard for real-time monitoring.',
-      'Data management and reporting backed by SQLite.',
+      'A student attendance system with two layers of verification: an RFID card and face recognition. A check-in or check-out is only accepted when the face seen by the camera matches the card owner. A Flask web dashboard, backed by SQLite, is used to monitor and recap attendance.',
+    problem:
+      "Manual attendance takes time and is difficult to recap. Card-only systems are faster, but someone can tap in using another person's card. Face verification helps confirm that the card owner is actually present.",
+    howItWorks: [
+      {
+        title: 'Watch',
+        text: 'The camera continuously detects and recognizes faces, then logs each result.',
+      },
+      {
+        title: 'Tap',
+        text: 'The user taps a card on the RFID reader, and the ESP32 sends it to the server.',
+      },
+      {
+        title: 'Match',
+        text: 'The server looks for a matching face result from the last 30 seconds.',
+      },
+      {
+        title: 'Record',
+        text: 'A match is recorded as IN or OUT. Otherwise the attempt is marked DENIED.',
+      },
     ],
-    tech: ['RFID', 'OpenCV', 'SQLite'],
+    highlights: [
+      'Face detection with Haar Cascade and recognition with LBPH from OpenCV.',
+      'Automatic rejection when the face does not match or is not detected.',
+      'Live status monitor with a device online/offline indicator.',
+      'Attendance logs with search and date filters.',
+      'Recaps, per-student details, statistics and a list of students who have not checked out.',
+    ],
+    tech: ['RFID', 'ESP32', 'Raspberry Pi', 'Python', 'OpenCV', 'Flask', 'SQLite'],
     image: '/projects/iot-attendance.jpg',
     repoUrl: 'https://github.com/reykadiva/AbsenProject',
     featured: true,
@@ -227,11 +251,37 @@ export const PROJECTS: ProjectItem[] = [
     description:
       "A mobile movie community app inspired by Letterboxd. Discover films from TMDB, keep watchlists, write reviews, join discussions and follow friends' activity.",
     overview:
-      "A mobile movie community application built with Flutter and Supabase, drawing inspiration from Letterboxd. Users can browse films powered by the TMDB API, maintain personal watchlists, publish reviews, participate in discussions and follow friends' activity.",
+      'A mobile movie community app inspired by Letterboxd. It brings movie discovery, watch tracking, reviews and discussions into one place, with movie data from TMDB and user data managed through Supabase.',
+    problem:
+      'Movie fans often switch between several apps to look up films, keep a watch list and talk about what they have seen. AfterCredits combines these activities in a single experience.',
+    howItWorks: [
+      {
+        title: 'Sign in',
+        text: 'Users log in with their Google account.',
+      },
+      {
+        title: 'Personalize',
+        text: 'They pick favorite genres and films they have already watched.',
+      },
+      {
+        title: 'Discover',
+        text: 'They browse movies and get recommendations.',
+      },
+      {
+        title: 'Share',
+        text: 'They rate films, write reviews and join discussions.',
+      },
+      {
+        title: 'Connect',
+        text: 'They follow other users and see their activity.',
+      },
+    ],
     highlights: [
       'Film discovery integrated with the TMDB API.',
-      'Personal watchlists and written movie reviews.',
-      "Community discussions and following friends' activity via Supabase.",
+      'Watched list and watchlist with cloud sync.',
+      'Recommendations based on favorite genres and viewing history.',
+      'Star ratings, reviews, discussion threads, likes and comments.',
+      "A following feed with friends' recent activity.",
     ],
     tech: ['Flutter', 'Supabase', 'TMDB API'],
     image: '/projects/aftercredits.jpg',
@@ -244,11 +294,32 @@ export const PROJECTS: ProjectItem[] = [
     description:
       'A math adventure game for first-grade students with five levels, selectable characters, stars and points.',
     overview:
-      'An interactive math adventure game designed for first-grade students. Built with Next.js, Tailwind CSS, Framer Motion and Zustand, it guides learners through five levels with selectable characters, star collection and point scoring.',
+      "A web-based math adventure game for first-grade students. Its content is adapted from the Grade 1 textbook Dunia Matematika, published in 2008 by Indonesia's Ministry of National Education.",
+    problem:
+      'Basic math drills can feel repetitive to young children. This game turns practice into an adventure with levels, rewards and visual feedback.',
+    howItWorks: [
+      {
+        title: 'Create a player',
+        text: 'Children enter a name and pick a character.',
+      },
+      {
+        title: 'Choose a level',
+        text: 'They move through an adventure map.',
+      },
+      {
+        title: 'Solve',
+        text: 'They answer different kinds of math challenges.',
+      },
+      {
+        title: 'Earn rewards',
+        text: 'Results are turned into points and stars.',
+      },
+    ],
     highlights: [
-      'Five sequential math levels tailored for first-grade students.',
-      'Selectable characters for players.',
-      'Star and point progression managed with Zustand.',
+      'Five themed levels of progressive math topics.',
+      'Multiple choice, story, fill-in-the-blank, comparison and clock questions.',
+      'Speed and streak bonuses.',
+      'Stars, badges and a leaderboard.',
     ],
     tech: ['Next.js', 'Tailwind CSS', 'Framer Motion', 'Zustand'],
     image: '/projects/dunia-matematika.jpg',
@@ -259,14 +330,42 @@ export const PROJECTS: ProjectItem[] = [
     id: 'bumi-kita',
     title: 'Bumi Kita',
     description:
-      'A food-rescue mobile app that helps reduce food waste. I worked as UI/UX designer and programmer, alongside one fellow designer.',
+      'A food-rescue mobile app where users find discounted food from nearby restaurants, pay in the app and pick it up at a chosen time.',
     role: 'UI/UX designer and programmer (with one fellow designer)',
     overview:
-      'A food-rescue mobile app aimed at helping reduce food waste. Designed in Figma and built with Flutter, where I contributed both UI/UX design and programming alongside one fellow designer.',
+      'Bumi Kita is a food-rescue mobile app that connects users with discounted food from nearby restaurants, helping reduce food waste. Its design covers the full customer journey, from discovering offers and ordering to pickup, reviews and loyalty rewards. I worked as a UI/UX designer and programmer, alongside a teammate who also handled UI/UX design.',
+    problem:
+      'Restaurants often have food left that is still good to eat but may end up being thrown away. Bumi Kita gives that food a second chance by offering it at a lower price for pickup.',
+    howItWorks: [
+      {
+        title: 'Discover',
+        text: 'Users see food promos on the home screen or search for nearby restaurants.',
+      },
+      {
+        title: 'Choose',
+        text: 'They open a restaurant to check its menu, prices and pickup hours.',
+      },
+      {
+        title: 'Order',
+        text: 'They select a pickup time and payment method, then check out.',
+      },
+      {
+        title: 'Pick up',
+        text: 'They view the order details, location and QR code.',
+      },
+      {
+        title: 'Review',
+        text: 'After the order, they can rate it, add a photo and write feedback.',
+      },
+    ],
     highlights: [
-      'Mobile food-rescue concept focused on reducing food waste.',
-      'UI/UX flows designed in Figma (preview link available).',
-      'Application development using Flutter.',
+      'Home screen with food promos and active orders.',
+      'Restaurant search with category filters and ratings.',
+      'Restaurant pages showing discounted prices and pickup windows.',
+      'Cart with pickup time and payment method selection.',
+      'Payment confirmation and order details with a QR code.',
+      'Order history with reorder and review options.',
+      'Loyalty points with member benefits.',
     ],
     tech: ['Flutter', 'Figma'],
     image: '/projects/bumi-kita.jpg',
