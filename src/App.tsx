@@ -246,7 +246,7 @@ export function App() {
               </h2>
             </div>
             <p className="max-w-[38ch] text-[13px] leading-relaxed text-[#94a3b8]">
-              Grouped across web, mobile, backend, embedded hardware, and hospital IT support.
+              Web, mobile, backend, embedded hardware, and IT support.
             </p>
           </div>
 
@@ -352,7 +352,7 @@ export function App() {
               </h2>
             </div>
             <p className="font-mono text-[11px] tracking-[0.08em] text-[#94a3b8]">
-              {PROJECTS.length} entries
+              {PROJECTS.length} projects
             </p>
           </div>
 
@@ -428,7 +428,7 @@ export function App() {
                           'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
                       }}
                     >
-                      Details
+                      View Details
                     </a>
                     {project.repoUrl && (
                       <a
@@ -437,7 +437,7 @@ export function App() {
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]"
                       >
-                        Repo
+                        Source Code
                       </a>
                     )}
                     {project.demoUrl && (
@@ -447,7 +447,7 @@ export function App() {
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
                       >
-                        Demo
+                        Live Demo
                       </a>
                     )}
                     {project.previewUrl && (
@@ -457,7 +457,7 @@ export function App() {
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
                       >
-                        Preview
+                        Figma Preview
                       </a>
                     )}
                   </div>
@@ -531,7 +531,7 @@ export function App() {
                         'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
                     }}
                   >
-                    Details
+                    View Details
                   </a>
                   {project.repoUrl && (
                     <a
@@ -540,7 +540,7 @@ export function App() {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center border hairline-strong px-4 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#e2e8f0] hover:text-[#080808]"
                     >
-                      Repo
+                      Source Code
                     </a>
                   )}
                   {project.demoUrl && (
@@ -550,7 +550,7 @@ export function App() {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
                     >
-                      Demo
+                      Live Demo
                     </a>
                   )}
                   {project.previewUrl && (
@@ -560,7 +560,7 @@ export function App() {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center border hairline px-4 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/50 hover:text-[#f8fafc]"
                     >
-                      Preview
+                      Figma Preview
                     </a>
                   )}
                 </div>
@@ -694,7 +694,7 @@ export function App() {
                 Contact
               </h2>
               <p className="mt-4 max-w-[38ch] text-[15px] leading-[1.7] text-[#e2e8f0]/86">
-                Open to internships, web development projects, IoT builds, and collaborations.
+                Available for internships, web development, and IoT project collaborations.
               </p>
             </div>
 

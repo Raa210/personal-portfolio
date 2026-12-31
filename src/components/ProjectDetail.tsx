@@ -73,7 +73,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center border hairline-strong px-5 text-[13px] font-medium text-[#f8fafc] transition-colors duration-200 hover:bg-[#f8fafc] hover:text-[#080808]"
               >
-                Repo
+                Source Code
               </a>
             )}
             {project.demoUrl && (
@@ -87,7 +87,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
                     'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%)',
                 }}
               >
-                Demo
+                Live Demo
               </a>
             )}
             {project.previewUrl && (
@@ -97,7 +97,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center border hairline px-5 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#f8fafc] hover:bg-[#f8fafc] hover:text-[#080808]"
               >
-                Preview
+                Figma Preview
               </a>
             )}
           </div>
@@ -247,7 +247,7 @@ export function ProjectDetail({ project, onBack, onSelectProject }: ProjectDetai
                 </p>
               </div>
               <span className="inline-flex min-h-[44px] items-center self-start border hairline px-4 font-mono text-[11px] text-[#e2e8f0] uppercase transition-colors duration-200 group-hover:border-[#f8fafc] group-hover:bg-[#f8fafc] group-hover:text-[#080808] sm:self-auto">
-                View Detail
+                View Project
               </span>
             </button>
           </section>

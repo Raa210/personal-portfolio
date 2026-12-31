@@ -113,7 +113,7 @@ export function GitHubActivity() {
         </div>
         <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-[#94a3b8]">
           {status === 'ready' && (
-            <span>{total} contributions in the last year</span>
+            <span>{total} contributions in the past 12 months</span>
           )}
           <a
             href={`https://github.com/${PROFILE.githubUsername}`}
@@ -143,7 +143,7 @@ export function GitHubActivity() {
             aria-live="polite"
             className="flex h-[132px] flex-col items-center justify-center gap-2 text-center font-mono text-[11px] text-[#94a3b8]"
           >
-            <span>Could not load GitHub contribution data right now.</span>
+            <span>Unable to load GitHub contributions right now.</span>
             <a
               href={`https://github.com/${PROFILE.githubUsername}`}
               target="_blank"
