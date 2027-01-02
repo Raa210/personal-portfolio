@@ -89,17 +89,27 @@ function PortraitFallback({ photoFailed }: { photoFailed: boolean }) {
 export function HeroVisual({ sectionRef }: { sectionRef?: RefObject<HTMLElement | null> }) {
   const slotRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [mobile, setMobile] = useState(
+    () => typeof window !== 'undefined' && (window.matchMedia?.('(max-width: 1023px)').matches ?? false)
+  );
   const [webglOk, setWebglOk] = useState(false);
   const [photoStatus, setPhotoStatus] = useState<'loading' | 'ok' | 'missing'>('loading');
   const [assets, setAssets] = useState<LanyardAssets | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const mobileMq = window.matchMedia?.('(max-width: 1023px)');
     const sync = () => setReducedMotion(mq?.matches ?? false);
     sync();
+    const syncMobile = () => setMobile(mobileMq?.matches ?? false);
+    syncMobile();
     mq?.addEventListener?.('change', sync);
+    mobileMq?.addEventListener?.('change', syncMobile);
     setWebglOk(hasWebGL());
-    return () => mq?.removeEventListener?.('change', sync);
+    return () => {
+      mq?.removeEventListener?.('change', sync);
+      mobileMq?.removeEventListener?.('change', syncMobile);
+    };
   }, []);
 
   useEffect(() => {
@@ -158,13 +168,13 @@ export function HeroVisual({ sectionRef }: { sectionRef?: RefObject<HTMLElement 
           anchor="center"
           strapLength={0.42}
           strapWidth={0.78}
-          breeze={0.35}
+          breeze={mobile ? 0 : 0.35}
           gravity={1}
           damping={0.55}
           elasticity={0.44}
           interactive
           intro
-          slotRef={sectionRef ? slotRef : undefined}
+          slotRef={sectionRef && !mobile ? slotRef : undefined}
         />
       </Suspense>
     </LanyardErrorBoundary>
@@ -180,12 +190,12 @@ export function HeroVisual({ sectionRef }: { sectionRef?: RefObject<HTMLElement 
         fetchPriority="high"
         className="sr-only"
       />
-      {portalHost
+      {portalHost && !mobile
         ? createPortal(
             <div className="pointer-events-none absolute inset-0 z-30">{lanyardNode}</div>,
             portalHost
           )
-        : null}
+        : lanyardNode}
       <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center font-mono text-[11px] tracking-[0.06em] text-[#94a3b8]">
         Drag to swing, tap to flip
       </p>

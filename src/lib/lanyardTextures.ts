@@ -6,9 +6,14 @@ export interface LanyardAssets {
   strapImage: string;
 }
 
-const CARD_W = 1024;
-const CARD_H = 1440;
+const DESKTOP_CARD_W = 1024;
+const DESKTOP_CARD_H = 1440;
+const MOBILE_SCALE = 0.5;
 const LOGO_URL = '/lanyard-logo.jpg';
+
+function isMobileViewport(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1023px)').matches;
+}
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -21,32 +26,35 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function buildMinimalFront(photo: HTMLImageElement | null): string {
+function buildMinimalFront(photo: HTMLImageElement | null, scaleFactor: number): string {
   const canvas = document.createElement('canvas');
-  canvas.width = CARD_W;
-  canvas.height = CARD_H;
+  const cardW = Math.round(DESKTOP_CARD_W * scaleFactor);
+  const cardH = Math.round(DESKTOP_CARD_H * scaleFactor);
+  canvas.width = cardW;
+  canvas.height = cardH;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
+  ctx.scale(scaleFactor, scaleFactor);
 
   // Obsidian laminated ID card body
-  const bg = ctx.createLinearGradient(0, 0, 0, CARD_H);
+  const bg = ctx.createLinearGradient(0, 0, 0, DESKTOP_CARD_H);
   bg.addColorStop(0, '#141417');
   bg.addColorStop(1, '#0b0b0d');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.fillRect(0, 0, DESKTOP_CARD_W, DESKTOP_CARD_H);
 
   // Outer silver-hairline pass border
   ctx.strokeStyle = 'rgba(226, 232, 240, 0.2)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(22, 22, CARD_W - 44, CARD_H - 44, 42);
+  ctx.roundRect(22, 22, DESKTOP_CARD_W - 44, DESKTOP_CARD_H - 44, 42);
   ctx.stroke();
 
   // Photo box sized to match 2:3 portrait aspect (744x1116) so zero subject cropping occurs
   // Top slot clearance sits above y=126; compact footer breathes cleanly inside bottom border
   const fw = 744;
   const fh = 1116;
-  const fx = Math.round((CARD_W - fw) / 2);
+  const fx = Math.round((DESKTOP_CARD_W - fw) / 2);
   const fy = 142;
 
   if (photo) {
@@ -77,7 +85,7 @@ function buildMinimalFront(photo: HTMLImageElement | null): string {
     ctx.font = 'italic 400 180px "DM Serif Display", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(PROFILE.initials, CARD_W / 2, fy + fh / 2);
+    ctx.fillText(PROFILE.initials, DESKTOP_CARD_W / 2, fy + fh / 2);
   }
 
   // Minimal caption footer beneath the uncropped portrait
@@ -109,36 +117,38 @@ function buildMinimalFront(photo: HTMLImageElement | null): string {
   return canvas.toDataURL('image/png');
 }
 
-function buildLogoBack(logo: HTMLImageElement | null): string {
+function buildLogoBack(logo: HTMLImageElement | null, scaleFactor: number): string {
   const canvas = document.createElement('canvas');
-  canvas.width = CARD_W;
-  canvas.height = CARD_H;
+  canvas.width = Math.round(DESKTOP_CARD_W * scaleFactor);
+  canvas.height = Math.round(DESKTOP_CARD_H * scaleFactor);
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
+  ctx.scale(scaleFactor, scaleFactor);
 
   // Pure black ground matching logo edge seamlessly
   ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.fillRect(0, 0, DESKTOP_CARD_W, DESKTOP_CARD_H);
 
   if (logo) {
     const size = 760;
-    const dx = Math.round((CARD_W - size) / 2);
-    const dy = Math.round((CARD_H - size) / 2 + 24);
+    const dx = Math.round((DESKTOP_CARD_W - size) / 2);
+    const dy = Math.round((DESKTOP_CARD_H - size) / 2 + 24);
     ctx.drawImage(logo, dx, dy, size, size);
   }
 
   return canvas.toDataURL('image/png');
 }
 
-function buildStitchedStrap(): string {
+function buildStitchedStrap(scaleFactor: number): string {
   // Custom stitched woven obsidian strap, zero lettering
   const w = 1024;
   const h = 220;
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = Math.round(w * scaleFactor);
+  canvas.height = Math.round(h * scaleFactor);
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
+  ctx.scale(scaleFactor, scaleFactor);
 
   ctx.fillStyle = '#121215';
   ctx.fillRect(0, 0, w, h);
@@ -178,9 +188,10 @@ export async function createLanyardAssets(photoUrl: string = PROFILE.photo): Pro
     }
   }
   const [photo, logo] = await Promise.all([loadImage(photoUrl), loadImage(LOGO_URL)]);
+  const scaleFactor = isMobileViewport() ? MOBILE_SCALE : 1;
   return {
-    frontImage: buildMinimalFront(photo),
-    backImage: buildLogoBack(logo),
-    strapImage: buildStitchedStrap(),
+    frontImage: buildMinimalFront(photo, scaleFactor),
+    backImage: buildLogoBack(logo, scaleFactor),
+    strapImage: buildStitchedStrap(scaleFactor),
   };
 }

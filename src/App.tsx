@@ -42,6 +42,9 @@ function getProjectSlugFromPath(pathname: string): string | null {
 
 export function App() {
   const homeSectionRef = useRef<HTMLElement>(null);
+  const [mobileLayout, setMobileLayout] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
+  );
   const [activeProjectId, setActiveProjectId] = useState<string | null>(() =>
     typeof window !== 'undefined' ? getProjectSlugFromPath(window.location.pathname) : null
   );
@@ -50,6 +53,14 @@ export function App() {
   const [cvNotice, setCvNotice] = useState<string | null>(null);
 
   useScrollReveal(activeProjectId, activeProjectId === null);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const update = () => setMobileLayout(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     if (!window.matchMedia('(hover: none)').matches) return undefined;
@@ -185,23 +196,27 @@ export function App() {
           className="relative overflow-hidden"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-            <ShapeGrid
-              shape="square"
-              direction="diagonal"
-              lineColor="rgba(226, 232, 240, 0.08)"
-              hoverColor="#cbd5e1"
-              hoverFillColor="#e2e8f0"
-              fillOpacity={0.1}
-              cellSize={44}
-              speed={0.4}
-              tiltX={0}
-              tiltY={0}
-              glow={0.18}
-              rainbow={false}
-              fade={0.95}
-              clickCascade
-              intro
-            />
+            {mobileLayout ? (
+              <div className="home-static-grid h-full w-full" />
+            ) : (
+              <ShapeGrid
+                shape="square"
+                direction="diagonal"
+                lineColor="rgba(226, 232, 240, 0.08)"
+                hoverColor="#cbd5e1"
+                hoverFillColor="#e2e8f0"
+                fillOpacity={0.1}
+                cellSize={44}
+                speed={0.4}
+                tiltX={0}
+                tiltY={0}
+                glow={0.18}
+                rainbow={false}
+                fade={0.95}
+                clickCascade
+                intro
+              />
+            )}
           </div>
           <div className="relative z-10 mx-auto grid min-h-0 w-[92vw] max-w-[1440px] grid-cols-1 items-center gap-8 pt-24 pb-12 sm:pb-14 lg:min-h-[72svh] lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-8">
           <div className="flex flex-col items-start lg:col-span-6">
@@ -252,7 +267,7 @@ export function App() {
               )}
               <a
                 href="#projects"
-                className="inline-flex min-h-[44px] items-center border hairline bg-[#080808]/60 px-6 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/40 hover:text-[#f8fafc]"
+                className="inline-flex min-h-[44px] items-center border border-[#e2e8f0]/35 bg-[#080808]/60 px-6 text-[13px] font-medium text-[#e2e8f0] transition-colors duration-200 hover:border-[#e2e8f0]/60 hover:text-[#f8fafc]"
               >
                 View Projects
               </a>

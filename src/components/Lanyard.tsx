@@ -1118,6 +1118,7 @@ const Lanyard = ({
 
       camera.aspect = view.width / view.height;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
+      camera.near = camera.position.z * 0.5;
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
@@ -1471,7 +1472,7 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 1023 ? 1.5 : 2));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();

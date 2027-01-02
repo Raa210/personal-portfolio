@@ -45,11 +45,7 @@ export function DockNavbar({ activeId }: { activeId: string }) {
       {/* Enhanced glassmorphism dock (antislop R-10: sole blurred surface on the page) */}
       <nav
         aria-label="Primary"
-        className="pointer-events-auto max-w-full overflow-x-auto rounded-full border border-[#f8fafc]/18 bg-[#121216]/45 px-1.5 py-1.5 backdrop-blur-xl backdrop-saturate-150 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={{
-          backgroundImage:
-            'linear-gradient(180deg, rgba(248, 250, 252, 0.08) 0%, rgba(16, 16, 20, 0.35) 100%)',
-        }}
+        className="dock-nav pointer-events-auto max-w-full overflow-x-auto rounded-full border border-[#f8fafc]/18 bg-[#121216] px-1.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:bg-[#121216]/45 lg:backdrop-blur-xl lg:backdrop-saturate-150"
       >
         <ul ref={containerRef} className="relative flex items-center gap-0.5 whitespace-nowrap">
           <li
@@ -73,7 +69,7 @@ export function DockNavbar({ activeId }: { activeId: string }) {
                   }}
                   href={`#${item.id}`}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`inline-flex min-h-[44px] items-center rounded-full px-3 text-[12px] font-medium transition-colors duration-200 sm:px-4 sm:text-[13px] ${
+                  className={`inline-flex min-h-[44px] items-center rounded-full px-2 text-[12px] font-medium transition-colors duration-200 sm:px-4 sm:text-[13px] ${
                     isActive ? 'text-[#080808]' : 'text-[#e2e8f0]/80 hover:text-[#f8fafc]'
                   }`}
                 >
