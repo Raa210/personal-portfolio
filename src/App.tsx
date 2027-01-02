@@ -6,7 +6,7 @@ import { ContactIcon, SkillIcon } from './components/Icons';
 import { MediaSlot } from './components/MediaSlot';
 import { ProjectDetail } from './components/ProjectDetail';
 import { ProjectExternalLinks } from './components/ProjectExternalLinks';
-import ShapeGrid from './components/ShapeGrid';
+import DotGrid from './components/DotGrid';
 import {
   CONTACT_LINKS,
   EXPERIENCE_GROUPS,
@@ -17,6 +17,8 @@ import {
   WHAT_I_DO,
 } from './data';
 import { useScrollReveal } from './lib/useScrollReveal';
+
+const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
 
 function ExperiencePhotoFrame({ src, alt }: { src: string; alt: string }) {
   return (
@@ -42,9 +44,6 @@ function getProjectSlugFromPath(pathname: string): string | null {
 
 export function App() {
   const homeSectionRef = useRef<HTMLElement>(null);
-  const [mobileLayout, setMobileLayout] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
-  );
   const [activeProjectId, setActiveProjectId] = useState<string | null>(() =>
     typeof window !== 'undefined' ? getProjectSlugFromPath(window.location.pathname) : null
   );
@@ -53,14 +52,6 @@ export function App() {
   const [cvNotice, setCvNotice] = useState<string | null>(null);
 
   useScrollReveal(activeProjectId, activeProjectId === null);
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 1023px)');
-    const update = () => setMobileLayout(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
 
   useEffect(() => {
     if (!window.matchMedia('(hover: none)').matches) return undefined;
@@ -188,7 +179,7 @@ export function App() {
       <DockNavbar activeId={activeSection} />
 
       <main id="main-content">
-        {/* HOME (full-bleed ShapeGrid scoped exclusively to this section) */}
+        {/* HOME (full-bleed DotGrid scoped exclusively to this section) */}
         <section
           id="home"
           ref={homeSectionRef}
@@ -196,27 +187,28 @@ export function App() {
           className="relative overflow-hidden"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-            {mobileLayout ? (
-              <div className="home-static-grid h-full w-full" />
-            ) : (
-              <ShapeGrid
-                shape="square"
-                direction="diagonal"
-                lineColor="rgba(226, 232, 240, 0.08)"
-                hoverColor="#cbd5e1"
-                hoverFillColor="#e2e8f0"
-                fillOpacity={0.1}
-                cellSize={44}
-                speed={0.4}
-                tiltX={0}
-                tiltY={0}
-                glow={0.18}
-                rainbow={false}
-                fade={0.95}
-                clickCascade
-                intro
-              />
-            )}
+            <DotGrid
+              shape="circle"
+              baseColor="#2a2a30"
+              activeColor="#e2e8f0"
+              dotSize={3}
+              gap={28}
+              proximity={110}
+              strength={0.6}
+              bounce={0.3}
+              tension={0.3}
+              returnDuration={0.8}
+              shockRadius={220}
+              shockStrength={3}
+              swell={0.4}
+              stretch={0.2}
+              glow={0.2}
+              fade={0.9}
+              intro
+              mouseInteraction={!isMobile}
+              clickShock={!isMobile}
+              dpr={isMobile ? 1.5 : 2}
+            />
           </div>
           <div className="relative z-10 mx-auto grid min-h-0 w-[92vw] max-w-[1440px] grid-cols-1 items-center gap-8 pt-24 pb-12 sm:pb-14 lg:min-h-[72svh] lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-8">
           <div className="flex flex-col items-start lg:col-span-6">
